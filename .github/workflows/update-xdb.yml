@@ -2,7 +2,7 @@ name: update-xdb
 
 on:
   schedule:
-    - cron: "0 0 * * *"
+    - cron: "17 0 * * 2,6"
   workflow_dispatch:
     inputs:
       release_tag:
