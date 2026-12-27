@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # 下载 GeoLite2、GeoCN 和区域数据文件
 
-set -e
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+GEO_TAG="$(bash "$SCRIPT_DIR/resolve_geolite_tag.sh" "${2:-}")"
 
 DATA_DIR="${1:-data}"
 mkdir -p "$DATA_DIR"
@@ -10,9 +13,9 @@ cd "$DATA_DIR"
 # 数据源 URL
 URLS=(
     # GeoLite2 数据库（非中国 IP）
-    "https://github.com/P3TERX/GeoLite.mmdb/releases/latest/download/GeoLite2-ASN.mmdb"
-    "https://github.com/P3TERX/GeoLite.mmdb/releases/latest/download/GeoLite2-City.mmdb"
-    "https://github.com/P3TERX/GeoLite.mmdb/releases/latest/download/GeoLite2-Country.mmdb"
+    "https://github.com/P3TERX/GeoLite.mmdb/releases/download/${GEO_TAG}/GeoLite2-ASN.mmdb"
+    "https://github.com/P3TERX/GeoLite.mmdb/releases/download/${GEO_TAG}/GeoLite2-City.mmdb"
+    "https://github.com/P3TERX/GeoLite.mmdb/releases/download/${GEO_TAG}/GeoLite2-Country.mmdb"
     # GeoCN 数据库（中国 IP）
     "https://github.com/ljxi/GeoCN/releases/latest/download/GeoCN.mmdb"
     # 中国行政区划数据（division_code -> 省/市/区）
@@ -25,6 +28,7 @@ echo "=============================================="
 echo "MMDB 数据库下载器"
 echo "=============================================="
 echo "数据目录: $(pwd)"
+echo "GeoLite2 版本: $GEO_TAG"
 echo ""
 
 for URL in "${URLS[@]}"; do
