@@ -2,7 +2,7 @@ name: update-xdb
 
 on:
   schedule:
-    - cron: "17 0 * * 2,6"
+    - cron: "17 0 * * 6"
   workflow_dispatch:
     inputs:
       release_tag:
@@ -26,19 +26,12 @@ jobs:
 
       - name: Resolve upstream release tag
         id: upstream
+        env:
+          REQUESTED_TAG: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
-          upstream_tag=""
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            upstream_tag="${{ inputs.release_tag }}"
-          fi
-          if [ -z "$upstream_tag" ] || [ "$upstream_tag" = "null" ]; then
-            upstream_tag="$(curl -fsSL https://api.github.com/repos/P3TERX/GeoLite.mmdb/releases/latest | jq -r '.tag_name')"
-          fi
-          if [ -z "$upstream_tag" ] || [ "$upstream_tag" = "null" ]; then
-            echo "Failed to resolve upstream release tag" >&2
-            exit 1
-          fi
+          upstream_tag="$(bash ./resolve_geolite_tag.sh "$REQUESTED_TAG")"
+          echo "Resolved GeoLite release: $upstream_tag"
           echo "upstream_tag=$upstream_tag" >> "$GITHUB_OUTPUT"
 
       - name: Check if release already exists
@@ -88,7 +81,7 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x ./download_mmdb.sh
-          ./download_mmdb.sh data
+          ./download_mmdb.sh data "${{ steps.upstream.outputs.upstream_tag }}"
 
       - name: Validate downloaded source files
         if: steps.release_exists.outputs.exists != 'true'
